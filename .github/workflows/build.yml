@@ -7,19 +7,52 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  PS3DEV: ${{ github.workspace }}/../ps3dev
+  PSL1GHT: ${{ github.workspace }}/../ps3dev
+
 jobs:
   build:
-    runs-on: ubuntu-latest
-    # Imagem com ps3toolchain + PSL1GHT ja compilados (evita ~1h de build do toolchain)
-    container: ps3dev/ps3dev:latest
+    # 22.04: o toolchain do PS3 usa GCC antigo e compila melhor aqui que no 24.04
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compilar e gerar .pkg
+      - name: Dependencias do sistema
         run: |
-          export PS3DEV=/usr/local/ps3dev
-          export PSL1GHT=$PS3DEV
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake bison flex gcc g++ \
+            libelf-dev make texinfo libncurses5-dev patch python3 \
+            python-is-python3 subversion wget zlib1g-dev libtool \
+            libtool-bin bzip2 libgmp3-dev libssl-dev pkg-config git curl
+
+      - name: Restaurar cache do toolchain
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.PS3DEV }}
+          key: ps3toolchain-ubuntu2204-v1
+
+      - name: Compilar toolchain (so na primeira vez)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
+          git clone --depth 1 https://github.com/ps3dev/ps3toolchain.git "$RUNNER_TEMP/ps3toolchain"
+          cd "$RUNNER_TEMP/ps3toolchain"
+          ./toolchain.sh
+
+      # Salva logo apos o toolchain, mesmo que o build do app falhe depois
+      - name: Salvar cache do toolchain
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.PS3DEV }}
+          key: ps3toolchain-ubuntu2204-v1
+
+      - name: Compilar o app e gerar .pkg
+        run: |
           export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
           make
           make pkg
