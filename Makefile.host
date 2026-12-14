@@ -1,0 +1,26 @@
+# Build de teste no PC (Linux/macOS). Compila o mesmo codigo do app com uma plataforma "sem tela".
+#   make -f Makefile.host            -> build-host/komik_host
+#   make -f Makefile.host test       -> roda tests/run_tests.sh
+CC      ?= gcc
+CFLAGS  := -O1 -g -Wall -Wextra -Wno-unused-parameter -Wno-format-truncation -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -Isource -Ithird_party
+SRC     := $(filter-out source/platform_ps3.c,$(wildcard source/*.c))
+TP      := third_party/miniz.c third_party/cJSON.c
+OBJDIR  := build-host
+
+all: $(OBJDIR)/komik_host $(OBJDIR)/komga_cli
+
+$(OBJDIR)/komik_host: $(SRC) tests/host_platform.c $(TP)
+	@mkdir -p $(OBJDIR)
+	$(CC) $(CFLAGS) -o $@ $^ -lm
+
+# ferramenta de linha de comando para testar o cliente Komga contra um servidor real/mock
+$(OBJDIR)/komga_cli: tests/komga_cli.c source/source_komga.c source/http.c source/util.c source/config.c $(TP)
+	@mkdir -p $(OBJDIR)
+	$(CC) $(CFLAGS) -o $@ $^ -lm
+
+test: all
+	sh tests/run_tests.sh
+
+clean:
+	rm -rf $(OBJDIR)
+.PHONY: all test clean

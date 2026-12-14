@@ -1,0 +1,15 @@
+{
+  "source": "komga",
+  "manga_mode": true,
+  "force_720p": true,
+
+  "komga": {
+    "host": "192.168.0.10",
+    "port": 25600,
+    "user": "ps3-leitor",
+    "password": "troque-esta-senha",
+    "timeout_s": 5
+  },
+
+  "local_dir": "/dev_hdd0/comics"
+}
