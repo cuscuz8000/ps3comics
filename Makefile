@@ -15,16 +15,16 @@ include $(PSL1GHT)/ppu_rules
 # SOURCES is a list of directories containing source code
 # INCLUDES is a list of directories containing extra header files
 #---------------------------------------------------------------------------------
-TARGET		:=	$(notdir $(CURDIR))
+TARGET		:=	komik
 BUILD		:=	build
 SOURCES		:=	source third_party
 INCLUDES	:=	source third_party
 
-TITLE		:=	PS3 Comics
-APPID		:=	PCOM00001
+TITLE		:=	Komik
+APPID		:=	KOMIK0001
 CONTENTID	:=	UP0001-$(APPID)_00-0000000000000000
 
-# icone e arquivos extras do .pkg (pkg/USRDIR vira /dev_hdd0/game/PCOM00001/USRDIR)
+# icone e arquivos extras do .pkg (pkg/USRDIR vira /dev_hdd0/game/KOMIK0001/USRDIR)
 ICON0		:=	$(CURDIR)/pkg/ICON0.PNG
 PKGFILES	:=	$(CURDIR)/pkg
 
