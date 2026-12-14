@@ -60,14 +60,14 @@ jobs:
       - name: Guardar artefatos
         uses: actions/upload-artifact@v4
         with:
-          name: ps3comics
+          name: komik
           path: |
-            ps3comics.pkg
-            ps3comics.self
+            komik.pkg
+            komik.self
           if-no-files-found: error
 
       - name: Publicar release (so em tags v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ps3comics.pkg
+          files: komik.pkg
