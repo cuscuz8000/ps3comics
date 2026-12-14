@@ -1,0 +1,40 @@
+name: Build PS3 PKG
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Imagem com ps3toolchain + PSL1GHT ja compilados (evita ~1h de build do toolchain)
+    container: ps3dev/ps3dev:latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar e gerar .pkg
+        run: |
+          export PS3DEV=/usr/local/ps3dev
+          export PSL1GHT=$PS3DEV
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
+          make
+          make pkg
+
+      - name: Guardar artefatos
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps3comics
+          path: |
+            ps3comics.pkg
+            ps3comics.self
+          if-no-files-found: error
+
+      - name: Publicar release (so em tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ps3comics.pkg
